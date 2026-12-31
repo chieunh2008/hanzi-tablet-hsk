@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wacom (Intuos, One by Wacom, Wacom One) -->
+    <usb-device vendor-id="1386" />
+    <!-- Huion / Gaomon / UC-Logic (Inspiroy, H640P, H430P, S620, M10K) -->
+    <usb-device vendor-id="9580" />
+    <!-- XP-Pen / Ugee / Hanvon Ugee (Deco, Star G640, Artist) -->
+    <usb-device vendor-id="10429" />
+    <!-- Veikk (A15, S640, VK640) -->
+    <usb-device vendor-id="12267" />
+    <!-- UC-Logic / Parblo / Turcom -->
+    <usb-device vendor-id="21827" />
+    <!-- Bosto / Xencelabs / Hanvon -->
+    <usb-device vendor-id="2903" />
+    <usb-device vendor-id="12767" />
+    <!-- Generic HID Digitizer / Pen Tablet (Class 3 = HID) -->
+    <usb-device class="3" />
+</resources>

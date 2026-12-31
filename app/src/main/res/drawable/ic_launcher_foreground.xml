@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tianzige grid box -->
+    <path
+        android:strokeColor="#FCA5A5"
+        android:strokeWidth="2"
+        android:pathData="M28,28 L80,28 L80,80 L28,80 Z" />
+    <path
+        android:strokeColor="#FCA5A5"
+        android:strokeWidth="1"
+        android:pathData="M54,28 L54,80 M28,54 L80,54" />
+    <!-- Stylized Chinese character 汉 / brush stroke -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,39 C38,37 42,39 44,42 C41,44 37,42 36,39 Z M34,50 C37,49 41,51 43,54 C40,56 36,54 34,50 Z M36,70 L42,58 L46,60 L40,73 Z M50,40 L72,40 L72,45 L67,45 C65,54 61,61 55,66 L73,73 L70,78 L53,70 C49,73 46,75 43,76 L41,72 C45,70 48,68 51,65 C48,60 46,54 45,48 L50,47 C51,52 53,57 55,61 C59,57 61,51 62,45 L50,45 Z" />
+</vector>
