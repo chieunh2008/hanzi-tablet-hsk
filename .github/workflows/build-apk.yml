@@ -1,11 +1,15 @@
-name: Build Android APK
+name: Build & Release Android APK
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,8 +30,24 @@ jobs:
       - name: Build Release APK
         run: ./gradlew assembleRelease
 
+      - name: Prepare named APK
+        run: cp app/build/outputs/apk/release/app-release.apk HanziTabletHSK-v1.0.0.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: hanzi-tablet-hsk-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: HanziTabletHSK-v1.0.0.apk
+
+      - name: Attach APK to GitHub Release v1.0.0
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 HanziTabletHSK-v1.0.0.apk --clobber
+          else
+            gh release create v1.0.0 HanziTabletHSK-v1.0.0.apk \
+              --title "Hanzi Tablet HSK v1.0.0 (APK)" \
+              --notes "Bản phát hành Android APK (Android 8.0+ / API 26+) hỗ trợ bảng vẽ USB-C và toàn bộ HSK 1–6."
+          fi
