@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.chieunh.hanzitablet.data.InkPoint
 import com.chieunh.hanzitablet.data.InkStroke
+import com.chieunh.hanzitablet.strokes.TianzigeLayout
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -34,12 +35,6 @@ class StylusDrawingView(context: Context) : View(context) {
     var charBoxCount: Int = 1
         set(value) {
             field = value.coerceIn(1, 4)
-            invalidate()
-        }
-
-    var ghostHintText: String = ""
-        set(value) {
-            field = value
             invalidate()
         }
 
@@ -76,11 +71,6 @@ class StylusDrawingView(context: Context) : View(context) {
         style = Paint.Style.STROKE
         strokeWidth = 1f * density
         pathEffect = DashPathEffect(floatArrayOf(6f * density, 6f * density), 0f)
-    }
-
-    private val ghostTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(38, 185, 28, 28)
-        textAlign = Paint.Align.CENTER
     }
 
     private val hoverOuterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -308,10 +298,7 @@ class StylusDrawingView(context: Context) : View(context) {
             drawTianzigeGrid(canvas, w, h)
         }
 
-        // 2. Draw faint ghost character hint if requested
-        if (ghostHintText.isNotEmpty()) {
-            drawGhostHint(canvas, w, h)
-        }
+        // 2. Ghost Trace hint is drawn by the Compose StrokeOrderHint layer underneath this view.
 
         // 3. Draw completed strokes and active stroke with pressure-sensitive width
         for (stroke in completedStrokes) {
@@ -329,20 +316,13 @@ class StylusDrawingView(context: Context) : View(context) {
     }
 
     private fun drawTianzigeGrid(canvas: Canvas, w: Float, h: Float) {
-        val count = charBoxCount.coerceIn(1, 4)
-        val margin = 12f * density
-        val availW = (w - margin * 2f).coerceAtLeast(1f)
-        val availH = (h - margin * 2f).coerceAtLeast(1f)
-        val boxSize = min(availH, availW / count)
-        val totalW = boxSize * count
-        val startX = (w - totalW) / 2f
-        val startY = (h - boxSize) / 2f
-
-        for (i in 0 until count) {
-            val left = startX + i * boxSize
-            val top = startY
-            val right = left + boxSize
-            val bottom = top + boxSize
+        // Shared with the Compose stroke-order hint so both line up exactly.
+        val boxes = TianzigeLayout.boxes(w, h, charBoxCount, 12f * density)
+        for (box in boxes) {
+            val left = box.left
+            val top = box.top
+            val right = box.right
+            val bottom = box.bottom
             val midX = (left + right) / 2f
             val midY = (top + bottom) / 2f
 
@@ -353,28 +333,6 @@ class StylusDrawingView(context: Context) : View(context) {
             canvas.drawLine(left, midY, right, midY, gridInnerPaint)
             canvas.drawLine(left, top, right, bottom, gridInnerPaint)
             canvas.drawLine(right, top, left, bottom, gridInnerPaint)
-        }
-    }
-
-    private fun drawGhostHint(canvas: Canvas, w: Float, h: Float) {
-        val chars = ghostHintText.toList()
-        if (chars.isEmpty()) return
-        val count = chars.size.coerceIn(1, 4)
-        val margin = 12f * density
-        val availW = (w - margin * 2f).coerceAtLeast(1f)
-        val availH = (h - margin * 2f).coerceAtLeast(1f)
-        val boxSize = min(availH, availW / count)
-        val totalW = boxSize * count
-        val startX = (w - totalW) / 2f
-        val centerY = h / 2f
-
-        ghostTextPaint.textSize = boxSize * 0.72f
-        val fm = ghostTextPaint.fontMetrics
-        val textBaselineOffset = -(fm.ascent + fm.descent) / 2f
-
-        chars.take(4).forEachIndexed { idx, ch ->
-            val cx = startX + idx * boxSize + boxSize / 2f
-            canvas.drawText(ch.toString(), cx, centerY + textBaselineOffset, ghostTextPaint)
         }
     }
 
